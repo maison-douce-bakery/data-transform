@@ -29,3 +29,5 @@ jobs:
           DBT_USER: x
           DBT_PASSWORD: x
           DBT_DBNAME: x
+      - run: pip install sqlfluff==4.6.0
+      - run: sqlfluff lint models macros
