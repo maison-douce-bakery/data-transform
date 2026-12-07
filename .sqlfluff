@@ -1,0 +1,10 @@
+# Error-catching rules only, no layout or style rules. The jinja templater needs no database.
+[sqlfluff]
+dialect = postgres
+templater = jinja
+rules = AL04,AL08,AM01,AM04,AM08,CV05,RF01,RF02,ST03
+
+[sqlfluff:templater:jinja]
+apply_dbt_builtins = True
+load_macros_from_path = macros
+library_path = sqlfluff_libs
