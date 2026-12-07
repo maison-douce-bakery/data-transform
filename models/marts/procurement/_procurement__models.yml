@@ -9,6 +9,9 @@ models:
     columns:
       - name: purchase_order_item_id
         description: PO line business key (one row per value).
+        data_tests:
+          - unique
+          - not_null
       - name: purchase_order_id
         description: Parent purchase order.
       - name: supplier_sk
@@ -49,6 +52,9 @@ models:
     columns:
       - name: goods_receipt_item_id
         description: Receipt line business key (one row per value).
+        data_tests:
+          - unique
+          - not_null
       - name: goods_receipt_id
         description: Parent receipt.
       - name: receipt_number
@@ -86,6 +92,9 @@ models:
     columns:
       - name: purchase_order_item_id
         description: PO line business key (one row per value).
+        data_tests:
+          - unique
+          - not_null
       - name: date_sk
         description: YYYYMMDD of business_date (the order date, dim_date).
       - name: business_date

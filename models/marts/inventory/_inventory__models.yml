@@ -10,6 +10,9 @@ models:
     columns:
       - name: stock_movement_id
         description: Primary key (degenerate dimension, source movement id).
+        data_tests:
+          - unique
+          - not_null
       - name: branch_sk
         description: Key of the branch (dim_branches).
       - name: stock_item_sk
@@ -48,6 +51,9 @@ models:
     columns:
       - name: production_batch_id
         description: Primary key (source batch id).
+        data_tests:
+          - unique
+          - not_null
       - name: batch_number
         description: Business batch number.
       - name: branch_sk
@@ -99,6 +105,9 @@ models:
     columns:
       - name: waste_record_id
         description: Primary key (source waste record id).
+        data_tests:
+          - unique
+          - not_null
       - name: branch_sk
         description: Key of the branch (dim_branches).
       - name: stock_item_sk
@@ -127,6 +136,10 @@ models:
       quantity excludes expired lots (usable on the expiry date, expired from the next day, no expiry means never
       expired). Lots with a zero net balance are omitted and lots without movements never appear. Value uses the lot
       unit cost and is NULL when the cost is unknown.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [branch_id, stock_item_id, inventory_lot_id]
     columns:
       - name: as_of_date
         description: Business date of the build time.
@@ -164,16 +177,24 @@ models:
         description: True when book_quantity is below 0 (an anomaly worth checking).
       - name: has_mixed_uom
         description: True when the key had movements in more than one unit; quantities are then NULL.
-
+      - name: stock_item_id
+        data_tests:
+          - not_null
   - name: rpt_daily_operations
     description: >
       Daily operations. Grain: one row per business_date x branch x unit of measure, only where something happened.
       Quantities are never added across units. Production is in the batch unit and dated by the batch start; waste
       and movement totals are in the stock item unit and add all items of that unit. waste_share_of_production
       divides waste of produced items by production output of the same unit.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [date_sk, branch_id, uom_id]
     columns:
       - name: date_sk
         description: YYYYMMDD of business_date (dim_date).
+        data_tests:
+          - not_null
       - name: branch_sk
         description: Key of the branch (dim_branches).
       - name: uom_sk
@@ -194,3 +215,6 @@ models:
         description: produced_item_waste_quantity / output_quantity, same unit; NULL without output.
       - name: net_movement_quantity
         description: Sum of all signed stock movements in this unit.
+      - name: uom_id
+        data_tests:
+          - not_null

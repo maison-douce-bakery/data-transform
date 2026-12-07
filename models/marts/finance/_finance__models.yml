@@ -9,6 +9,9 @@ models:
     columns:
       - name: cash_movement_id
         description: Movement business key (one row per value).
+        data_tests:
+          - unique
+          - not_null
       - name: shift_id
         description: Shift the movement belongs to.
       - name: branch_sk
@@ -34,6 +37,9 @@ models:
     columns:
       - name: shift_id
         description: Shift business key (one row per value).
+        data_tests:
+          - unique
+          - not_null
       - name: branch_sk
         description: Key to dim_branches.
       - name: employee_sk
@@ -66,6 +72,9 @@ models:
     columns:
       - name: shift_id
         description: Shift business key (one row per value).
+        data_tests:
+          - unique
+          - not_null
       - name: date_sk
         description: YYYYMMDD of business_date, the business day the shift opened (dim_date).
       - name: expected_closing_cash_amount

@@ -9,6 +9,9 @@ models:
     columns:
       - name: inventory_lot_sk
         description: Surrogate key, hash of inventory_lot_id.
+        data_tests:
+          - unique
+          - not_null
       - name: inventory_lot_id
         description: Business key of the lot.
       - name: stock_item_sk
@@ -30,6 +33,9 @@ models:
     columns:
       - name: recipe_sk
         description: Surrogate key, hash of recipe_id.
+        data_tests:
+          - unique
+          - not_null
       - name: recipe_id
         description: Business key of the recipe version.
       - name: product_id
@@ -51,6 +57,9 @@ models:
     columns:
       - name: recipe_item_sk
         description: Surrogate key, hash of recipe_item_id.
+        data_tests:
+          - unique
+          - not_null
       - name: recipe_sk
         description: Key of the recipe version (dim_recipes).
       - name: stock_item_sk
