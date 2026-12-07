@@ -6,6 +6,10 @@ models:
       Grain: one row per location_code and hour (observed_at). Hours are dated in the business timezone
       (date_sk, business_date, business_hour). weather_category groups the WMO weather_code (clear, cloudy, fog,
       drizzle, rain, snow, thunderstorm, unknown, the last also for a null code). is_raining is precipitation_mm > 0.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [location_code, observed_at]
     columns:
       - name: date_sk
         description: YYYYMMDD of the business date of the hour; joins to dim_date.date_sk.
@@ -13,13 +17,29 @@ models:
         description: Group of weather_code.
       - name: is_raining
         description: True when precipitation_mm is above 0; false when it is 0 or null.
+      - name: location_code
+        data_tests:
+          - not_null
+      - name: observed_at
+        data_tests:
+          - not_null
   - name: rpt_daily_weather
     description: >
       Grain: one row per location_code and business date. Aggregates the hours present in fct_weather_hourly;
       hour_count shows how many (24 for a full day). dominant_weather_category is the category with most hours
       (ties go to the first alphabetically).
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [location_code, date_sk]
     columns:
       - name: total_precipitation_mm
         description: Sum of hourly precipitation.
       - name: rainy_hour_count
         description: Hours with is_raining.
+      - name: location_code
+        data_tests:
+          - not_null
+      - name: date_sk
+        data_tests:
+          - not_null

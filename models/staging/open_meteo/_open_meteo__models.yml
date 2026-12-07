@@ -6,10 +6,19 @@ models:
       Hourly weather per location. Grain: one row per location_code and hour (observed_at), the latest revision by
       fetched_at. Measurements are as delivered (null when the API had no value). Local time uses the business
       timezone, not the location's own. Wind speed is km/h, the Open-Meteo default.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [location_code, observed_at]
     columns:
       - name: observed_at
         description: Start of the hour as an instant (timestamptz).
+        data_tests:
+          - not_null
       - name: weather_code
         description: WMO weather interpretation code.
       - name: fetched_at
         description: When the API response of this revision was fetched.
+      - name: location_code
+        data_tests:
+          - not_null

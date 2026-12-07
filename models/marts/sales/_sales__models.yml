@@ -11,6 +11,9 @@ models:
     columns:
       - name: sale_id
         description: Sale primary key.
+        data_tests:
+          - unique
+          - not_null
       - name: customer_sk
         description: dim_customers version valid at sold_at. Null for sales without a customer.
       - name: employee_sk
@@ -37,6 +40,9 @@ models:
     columns:
       - name: sale_item_id
         description: Sale line primary key.
+        data_tests:
+          - unique
+          - not_null
       - name: product_sk
         description: dim_products version valid at sold_at.
       - name: gross_amount
@@ -57,6 +63,9 @@ models:
     columns:
       - name: payment_id
         description: Payment primary key.
+        data_tests:
+          - unique
+          - not_null
       - name: payment_amount
         description: Positive amount of the attempt, whatever its status.
       - name: collected_amount
@@ -69,6 +78,9 @@ models:
     columns:
       - name: return_item_id
         description: Return line primary key.
+        data_tests:
+          - unique
+          - not_null
       - name: sale_item_id
         description: Original sale line.
       - name: sale_date_sk
@@ -86,6 +98,9 @@ models:
     columns:
       - name: loyalty_transaction_id
         description: Loyalty transaction primary key.
+        data_tests:
+          - unique
+          - not_null
       - name: points_delta
         description: Signed point movement.
       - name: points_balance_after
@@ -98,6 +113,9 @@ models:
     columns:
       - name: sale_promotion_id
         description: Applied promotion primary key.
+        data_tests:
+          - unique
+          - not_null
       - name: discount_amount
         description: Discount actually applied.
   - name: rpt_daily_sales
@@ -107,6 +125,10 @@ models:
       both bases: refund_amount_by_sale_date (refunds of the receipts sold that day) and refund_amount_by_refund_date
       (refunds made that day). order_count is the number of receipts and average_order_value = revenue_amount / order_count.
       Units are not reported here because quantities of different units of measure are never added; use rpt_product_sales.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [branch_id, date_sk]
     columns:
       - name: revenue_amount
         description: Sum of receipt total_amount.
@@ -118,16 +140,31 @@ models:
         description: Refunds on lines of the receipts sold on this date, whenever refunded.
       - name: refund_amount_by_refund_date
         description: Refunds made on this date, whenever the original sale happened.
+      - name: date_sk
+        data_tests:
+          - not_null
   - name: rpt_daily_sales_weather
     description: >
       Grain: same as rpt_daily_sales (one row per branch and business date with sold receipts or refunds), with the daily
       weather of the branch's location (seed branch_locations). Weather columns are null when the branch has no
       location or the day has no weather rows. Sales columns are a subset of rpt_daily_sales.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [branch_id, date_sk]
+    columns:
+      - name: date_sk
+        data_tests:
+          - not_null
   - name: rpt_product_sales
     description: >
       Grain: one row per business date, branch, product and unit of measure with sold lines (is_sold definition,
       original sale-date basis). Units of different measures are never added. Returned quantity and refunds are those
       of the original lines. Product attributes are the current version.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [date_sk, branch_id, product_id, uom_id]
     columns:
       - name: sold_quantity
         description: Sum of quantity in uom_code.
@@ -135,6 +172,15 @@ models:
         description: sold_quantity - returned_quantity.
       - name: net_amount
         description: Sum of line totals after discount, before refunds.
+      - name: date_sk
+        data_tests:
+          - not_null
+      - name: product_id
+        data_tests:
+          - not_null
+      - name: uom_id
+        data_tests:
+          - not_null
   - name: rpt_customer_360
     description: >
       Grain: one row per current, non-deleted customer, including customers with no orders (counts and amounts 0,
@@ -147,3 +193,7 @@ models:
         description: Sum of total_amount of the customer's sold receipts.
       - name: loyalty_points_balance
         description: Sum of all non-deleted point movements.
+      - name: customer_sk
+        data_tests:
+          - unique
+          - not_null
