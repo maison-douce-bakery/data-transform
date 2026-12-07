@@ -17,3 +17,13 @@ updates:
     groups:
       pip:
         patterns: ["*"]
+    # Upgrades done by hand: breaking releases, runtimes and versions that must move together.
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "dbt-core"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: "dbt-postgres"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: "openlineage-*"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
